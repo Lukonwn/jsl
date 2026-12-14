@@ -77,11 +77,12 @@ app.get('/api/apk', (_req, res) => {
 });
 
 app.get('/downloads/:filename', (req, res) => {
-  const file = path.join(UPLOAD_DIR, req.params.filename);
+  const file = path.join(UPLOAD_DIR, path.basename(req.params.filename));
   if (!fs.existsSync(file)) return res.status(404).send('Arquivo não encontrado.');
   res.setHeader('Content-Type', 'application/vnd.android.package-archive');
-  res.setHeader('Content-Disposition', `attachment; filename="${req.params.filename}"`);
-  res.download(file, req.params.filename, (err) => {
+  // Remove o prefixo de timestamp (ex.: 1765731234567_app.apk -> app.apk) no nome baixado
+  const downloadName = req.params.filename.replace(/^\d+_/, '');
+  res.download(file, downloadName, (err) => {
     if (err) res.status(500).send('Erro ao baixar o arquivo.');
   });
 });
