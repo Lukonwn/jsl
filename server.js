@@ -14,12 +14,44 @@ const STATE_FILE = path.join(DATA_DIR, 'apk.json');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
-// Estado do APK atual (persistido em JSON para sobreviver a reinstarts)
-let currentApk = { filename: null, originalName: null, url: null, version: null, updatedAt: null };
-if (fs.existsSync(STATE_FILE)) {
-  try { currentApk = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch (e) {}
+// Estado do APK atual: PostgreSQL (DATABASE_URL) ou JSON local como fallback em dev
+const { Pool } = require('pg');
+const pool = process.env.DATABASE_URL
+  ? new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.PGSSL === 'true' ? { rejectUnauthorized: false } : false })
+  : null;
+const EMPTY = { filename: null, originalName: null, url: null, version: null, updatedAt: null };
+let currentApk = { ...EMPTY };
+
+async function initState() {
+  if (pool) {
+    await pool.query(`CREATE TABLE IF NOT EXISTS apk_releases (
+      id SERIAL PRIMARY KEY,
+      filename TEXT NOT NULL,
+      original_name TEXT,
+      url TEXT NOT NULL,
+      version TEXT,
+      size BIGINT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`);
+    const { rows } = await pool.query('SELECT * FROM apk_releases ORDER BY id DESC LIMIT 1');
+    if (rows[0]) currentApk = rowToApk(rows[0]);
+  } else if (fs.existsSync(STATE_FILE)) {
+    try { currentApk = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch (e) {}
+  }
 }
-function saveState() { fs.writeFileSync(STATE_FILE, JSON.stringify(currentApk, null, 2)); }
+function rowToApk(r) {
+  return { filename: r.filename, originalName: r.original_name, url: r.url, version: r.version,
+    updatedAt: new Date(r.created_at).toISOString(), size: r.size == null ? null : Number(r.size) };
+}
+async function saveState() {
+  if (pool) {
+    await pool.query(
+      'INSERT INTO apk_releases (filename, original_name, url, version, size) VALUES ($1,$2,$3,$4,$5)',
+      [currentApk.filename, currentApk.originalName, currentApk.url, currentApk.version, currentApk.size]);
+  } else {
+    fs.writeFileSync(STATE_FILE, JSON.stringify(currentApk, null, 2));
+  }
+}
 
 // Middlewares
 app.use(express.static(path.join(__dirname, 'public')));
@@ -95,7 +127,7 @@ const upload = multer({
   }
 });
 
-app.post('/admin/upload', requireAuth, upload.single('apk'), (req, res) => {
+app.post('/admin/upload', requireAuth, upload.single('apk'), async (req, res) => {
   if (!req.file) return res.status(400).send('Nenhum arquivo enviado.');
   currentApk = {
     filename: req.file.filename,
@@ -105,7 +137,10 @@ app.post('/admin/upload', requireAuth, upload.single('apk'), (req, res) => {
     updatedAt: new Date().toISOString(),
     size: req.file.size
   };
-  saveState();
+  try { await saveState(); } catch (e) {
+    console.error(e);
+    return res.status(500).send('Erro ao salvar no banco.');
+  }
   res.redirect('/admin?uploaded=1');
 });
 
@@ -116,7 +151,8 @@ app.get('/admin/status', requireAuth, (_req, res) => {
 // Healthcheck
 app.get('/health', (_req, res) => res.send('ok'));
 
-app.listen(PORT, () => {
-  console.log(`JSL Carreiras rodando na porta ${PORT}`);
-  console.log(`Painel admin: http://localhost:${PORT}/admin`);
-});
+initState().then(() => {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`JSL Carreiras rodando na porta ${PORT} (${pool ? 'PostgreSQL' : 'JSON local'})`);
+  });
+}).catch((e) => { console.error('Falha ao iniciar:', e); process.exit(1); });

@@ -3,9 +3,10 @@ builder = "nixpacks"
 
 [deploy]
 startCommand = "npm start"
-healthcheckPath = "/api/apk"
+healthcheckPath = "/health"
 healthcheckTimeout = 100
+restartPolicyType = "on_failure"
 
-[[mounts]]
-source = "jsl-uploads"
-destination = "/app/uploads"
+# Volume e banco NÃO são configurados aqui: a Railway os cria pelo painel/CLI
+# (volume jsl-uploads em /app/uploads; Postgres como serviço separado com
+# DATABASE_URL referenciada nas variáveis do serviço web).
