@@ -76,14 +76,23 @@ app.get('/api/apk', (_req, res) => {
   res.json(currentApk);
 });
 
-app.get('/downloads/:filename', (req, res) => {
-  const file = path.join(UPLOAD_DIR, path.basename(req.params.filename));
+app.get('/downloads/:filename', async (req, res) => {
+  const stored = path.basename(req.params.filename);
+  const file = path.join(UPLOAD_DIR, stored);
   if (!fs.existsSync(file)) return res.status(404).send('Arquivo não encontrado.');
   res.setHeader('Content-Type', 'application/vnd.android.package-archive');
-  // Remove o prefixo de timestamp (ex.: 1765731234567_app.apk -> app.apk) no nome baixado
-  const downloadName = req.params.filename.replace(/^\d+_/, '');
+  // Nome baixado = nome original enviado (ex.: "JSL Carreira.apk"); fallback: remove o prefixo de timestamp
+  let downloadName = stored.replace(/^\d+_/, '');
+  try {
+    if (pool) {
+      const { rows } = await pool.query('SELECT original_name FROM apk_releases WHERE filename = $1 ORDER BY id DESC LIMIT 1', [stored]);
+      if (rows[0] && rows[0].original_name) downloadName = rows[0].original_name;
+    } else if (currentApk.filename === stored && currentApk.originalName) {
+      downloadName = currentApk.originalName;
+    }
+  } catch (e) { console.error(e); }
   res.download(file, downloadName, (err) => {
-    if (err) res.status(500).send('Erro ao baixar o arquivo.');
+    if (err && !res.headersSent) res.status(500).send('Erro ao baixar o arquivo.');
   });
 });
 
