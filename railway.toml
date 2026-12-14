@@ -1,0 +1,11 @@
+[build]
+builder = "nixpacks"
+
+[deploy]
+startCommand = "npm start"
+healthcheckPath = "/api/apk"
+healthcheckTimeout = 100
+
+[[mounts]]
+source = "jsl-uploads"
+destination = "/app/uploads"

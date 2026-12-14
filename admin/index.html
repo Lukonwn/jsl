@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upload de APK — JSL Carreiras Admin</title>
+<link rel="stylesheet" href="../public/css/admin.css">
+</head>
+<body>
+<div class="admin-page dashboard">
+  <aside class="admin-sidebar">
+    <div class="admin-brand">
+      <svg viewBox="0 0 120 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="120" height="32" rx="6" fill="#0b3c63"/>
+        <text x="20" y="22" font-family="Arial, sans-serif" font-weight="bold" font-size="16" fill="#fff">JSL</text>
+        <text x="52" y="22" font-family="Arial, sans-serif" font-weight="600" font-size="14" fill="#f5a623">CARREIRAS</text>
+      </svg>
+    </div>
+    <nav class="admin-nav">
+      <a href="#" class="active">Upload de APK</a>
+      <a href="/admin/logout">Sair</a>
+    </nav>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-header">
+      <h1>Enviar novo instalador</h1>
+      <p>Atualize o APK da JSL Vagas. O link de download no site será atualizado automaticamente.</p>
+    </header>
+
+    <div class="admin-grid">
+      <section class="card upload-card">
+        <h2>Novo APK</h2>
+        <form id="uploadForm" enctype="multipart/form-data" novalidate>
+          <div class="field">
+            <label>Arquivo APK</label>
+            <input type="file" name="apk" accept=".apk" required>
+            <p class="field-hint">Somente arquivos .apk (máx. 200 MB)</p>
+          </div>
+          <div class="field">
+            <label>Versão (opcional)</label>
+            <input type="text" name="version" placeholder="Ex: 1.2.3">
+          </div>
+          <button type="submit" class="btn btn-primary" id="btnUpload">Enviar APK</button>
+        </form>
+        <div id="uploadMsg" class="msg" style="display:none;"></div>
+      </section>
+
+      <section class="card status-card">
+        <h2>APK atual</h2>
+        <div id="apkStatus" class="status-empty">Carregando…</div>
+        <div id="apkActions" style="display:none;margin-top:16px;">
+          <a id="apkLink" href="#" class="btn btn-outline" target="_blank" rel="noopener">Abrir link de download</a>
+          <a id="apkCopy" href="#" class="btn btn-outline">Copiar URL</a>
+        </div>
+      </section>
+    </div>
+
+    <p class="admin-hint">Dica: substitua a imagem do hero e as fotos do time em <code>/public/assets/</code> e faça o commit no GitHub.</p>
+  </main>
+</div>
+<script src="../public/js/admin-dashboard.js"></script>
+</body>
+</html>

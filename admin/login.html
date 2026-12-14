@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSL Carreiras — Painel Admin</title>
+<link rel="stylesheet" href="../public/css/admin.css">
+</head>
+<body>
+<div class="admin-page login-page">
+  <div class="login-card">
+    <div class="login-brand">
+      <svg viewBox="0 0 120 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="120" height="32" rx="6" fill="#0b3c63"/>
+        <text x="20" y="22" font-family="Arial, sans-serif" font-weight="bold" font-size="16" fill="#fff">JSL</text>
+        <text x="52" y="22" font-family="Arial, sans-serif" font-weight="600" font-size="14" fill="#f5a623">CARREIRAS</text>
+      </svg>
+      <p style="color:#94a3b8;font-size:0.9rem;margin-top:8px;">Painel de Upload de APK</p>
+    </div>
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label>Usuário</label>
+        <input type="text" name="username" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label>Senha</label>
+        <input type="password" name="password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary">Entrar no painel</button>
+    </form>
+    <p id="loginError" class="error" style="display:none;"></p>
+    <p class="footer-note" style="margin-top:14px;font-size:0.85rem;color:#94a3b8;text-align:center;">
+      Acesso restrito à equipe de recrutamento JSL.
+    </p>
+  </div>
+</div>
+<script src="../public/js/admin-login.js"></script>
+</body>
+</html>
