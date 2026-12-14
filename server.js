@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 
 const app = express();
+app.set('trust proxy', 1); // Railway termina o HTTPS no proxy; necessário para cookie secure
 const PORT = process.env.PORT || 3000;
 
 // Diretórios
