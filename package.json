@@ -1,0 +1,19 @@
+{
+  "name": "jsl-carreiras",
+  "version": "1.0.0",
+  "description": "Site JSL Carreiras com painel admin para upload de APK",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^1.4.5-lts.1",
+    "express-session": "^1.18.0",
+    "pg": "^8.11.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,12 @@
+[build]
+builder = "nixpacks"
+
+[deploy]
+startCommand = "npm start"
+healthcheckPath = "/health"
+healthcheckTimeout = 100
+restartPolicyType = "on_failure"
+
+# Volume e banco NÃO são configurados aqui: a Railway os cria pelo painel/CLI
+# (volume jsl-uploads em /app/uploads; Postgres como serviço separado com
+# DATABASE_URL referenciada nas variáveis do serviço web).
